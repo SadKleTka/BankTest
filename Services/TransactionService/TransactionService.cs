@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Practise.Data;
 using Practise.Models.Dto;
 using Practise.Models;
@@ -13,17 +14,17 @@ public class TransactionService : ITransactionService
         _dbContext = dbContext;
     }
 
-    public TransactionToResponse Transfer(TransferAmount ta, long userId)
+    public async Task<TransactionToResponse> Transfer(TransferAmount ta, long userId)
     {
-        var userWhoSent = _dbContext.Users.FirstOrDefault(x => x.Id == userId);
+        var userWhoSent = await _dbContext.Users.FirstOrDefaultAsync(x => x.Id == userId);
         if (userWhoSent is null)
             throw new KeyNotFoundException("User not found");
 
-        var senderWallet = _dbContext.Wallets.FirstOrDefault(x => x.Id == ta.SentWalletId);
+        var senderWallet = await _dbContext.Wallets.FirstOrDefaultAsync(x => x.Id == ta.SentWalletId);
         if (senderWallet is null)
             throw new KeyNotFoundException("Sender Wallet not found");
 
-        var receiverWallet = _dbContext.Wallets.FirstOrDefault(x => x.Id == ta.ReceiverWalletId);
+        var receiverWallet = await _dbContext.Wallets.FirstOrDefaultAsync(x => x.Id == ta.ReceiverWalletId);
         if (receiverWallet is null)
             throw new KeyNotFoundException("Receiver Wallet not found");
 
@@ -34,11 +35,10 @@ public class TransactionService : ITransactionService
         
         senderWallet.Balance -= ta.Amount;
         receiverWallet.Balance += ta.Amount;
-        _dbContext.Wallets.Update(senderWallet);
-        _dbContext.Wallets.Update(receiverWallet);
+
         var transaction = new Transaction(DateTime.UtcNow, true, senderWallet.Id, receiverWallet.Id, ta.Amount);
         _dbContext.Transactions.Add(transaction);
-        _dbContext.SaveChanges();
+        await _dbContext.SaveChangesAsync();
         return ToResponse(transaction);
     }
 

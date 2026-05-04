@@ -18,14 +18,14 @@ public class TransactionController : ControllerBase
     }
     
     [HttpPost("transfer")]
-    public ActionResult<TransactionToResponse> Transfer
+    public async Task<ActionResult<TransactionToResponse>> Transfer
     (
         [FromBody] TransferAmount ta,
         [FromHeader(Name = "UserId")] long userId
     )
     {
         _logger.LogInformation("Received transfer request");
-        return Ok(_transactionService.Transfer(ta, userId));
+        return Ok(await _transactionService.Transfer(ta, userId));
     }
     
 }

@@ -4,5 +4,5 @@ namespace Practise.Services.TransactionService;
 
 public interface ITransactionService
 {
-    public TransactionToResponse Transfer(TransferAmount ta, long userId);
+    public Task<TransactionToResponse> Transfer(TransferAmount ta, long userId);
 }
